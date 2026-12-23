@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Echo & Altar Records</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+body{margin:0;background:#ececeb}
+a{color:#111}a:hover{color:#1d3bb8}
+a:focus-visible{outline:3px solid #1d3bb8;outline-offset:4px}
+.row{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab}
+.row::-webkit-scrollbar{display:none}
+.row:focus-visible{outline:3px solid #1d3bb8;outline-offset:-3px}
+.altar{display:flex;width:max-content;margin:0 auto;padding:84px 24px 96px;gap:16px;align-items:flex-start}
+.card{box-shadow:0 6px 18px rgba(17,17,17,.16);transition:transform .35s ease,box-shadow .35s ease}
+.card:hover{transform:translateY(-10px);box-shadow:0 18px 30px rgba(17,17,17,.22)}
+.s1{margin-top:44px}.s2{margin-top:66px}.s3{margin-top:72px}
+.ct{font-size:16px}.cs{font-size:14px}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</helmet>
+<div style="font-family: 'Open Sans', Helvetica, Arial, sans-serif; color: #111; background: #ececeb; min-height: 100vh">
+
+<header style="position: relative; z-index: 2; background: #ececeb; border-bottom: 1px solid #111; padding: 26px 5%; display: flex; justify-content: center">
+<h1 aria-label="Echo & Altar" style="margin: 0; font-family: Cinzel, serif; font-weight: 500; font-size: 25px; line-height: 1; text-align: center">
+<span style="display: block">ECHO</span>
+<svg aria-hidden="true" viewBox="-3 -3 438 440" width="64" height="64" style="display: block; margin: 7px auto 8px"><path d="{{logo}}" fill="none" stroke="#111" stroke-width="9"></path></svg>
+<span style="display: block">ALTAR</span>
+</h1>
+</header>
+
+<main>
+<section id="kort" aria-label="Releases and salons" style="position: relative; overflow: hidden">
+<svg aria-hidden="true" width="1980" height="2000" viewBox="-990 0 1980 2000" style="position: absolute; left: 50%; top: 45px; transform: translateX(-50%); overflow: visible"><path d="{{echo}}" fill="none" stroke="#111" stroke-width="1.5"></path></svg>
+<div class="row" ref="{{row}}" tabindex="0" role="group" aria-label="Cards, scroll sideways for more" style="position: relative">
+<div class="altar">
+<sc-if value="{{even}}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" class="back s3" style="flex: none; width: 250px; height: 440px; box-sizing: border-box; background: #fbfbfa; border-radius: 12px; padding: 9px; box-shadow: 0 6px 18px rgba(17,17,17,.16)"><svg viewBox="-106 -190 212 380" preserveAspectRatio="none" style="display: block; width: 100%; height: 100%; background: #111; border-radius: 5px"><path d="{{backs}}" fill="none" stroke="#fbfbfa" stroke-width="1.6"></path></svg></div></sc-if>
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="5">
+<a href="{{c.href}}" class="{{c.cls}}" style="flex: none; width: 250px; height: 440px; box-sizing: border-box; background: #fbfbfa; border-radius: 12px; padding: 12px; text-decoration: none; color: #111; display: flex; flex-direction: column; gap: 10px">
+<span style="display: flex; justify-content: space-between; align-items: center; font-family: Cinzel, serif; font-size: 22px; line-height: 1; color: {{c.ink}}"><span>{{c.no}}</span><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="{{c.suit}}" fill="{{c.ink}}" fill-rule="evenodd"></path></svg></span>
+<img src="{{c.img}}" alt="{{c.alt}}" style="display: block; width: 100%; aspect-ratio: 1 / 1.08; object-fit: cover; object-position: {{c.pos}}; clip-path: polygon(9% 0, 91% 0, 100% 9%, 100% 91%, 91% 100%, 9% 100%, 0 91%, 0 9%)">
+<span class="ct" style="display: block; text-align: center; font-family: Cinzel, serif; line-height: 1.25; font-weight: 600; text-wrap: balance">{{c.title}}</span>
+<span class="cs" style="display: block; text-align: center; line-height: 1.35; color: #444; text-wrap: balance">{{c.sub}}</span>
+<span aria-hidden="true" style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-family: Cinzel, serif; font-size: 22px; line-height: 1; color: {{c.ink}}; transform: rotate(180deg)"><span>{{c.no}}</span><svg viewBox="0 0 24 24" width="22" height="22"><path d="{{c.suit}}" fill="{{c.ink}}" fill-rule="evenodd"></path></svg></span>
+</a>
+</sc-for>
+</div>
+</div>
+</section>
+
+</main>
+
+<footer id="kontakt" style="border-top: 1px solid #111; padding: 40px 6%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 17px"><span>Echo & Altar Records</span><a href="mailto:hello@echoaltarrecords.net">hello@echoaltarrecords.net</a></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"salong":{"editor":"color","default":"#1d3bb8","options":["#1d3bb8","#a3182f","#111111"]},"$preview":{"width":1440,"height":1010}}'>
+class Component extends DCLogic {
+  // Start with the newest release in the middle, until the visitor scrolls the row.
+  row = (el) => {
+    if (this.watch) { this.watch.disconnect(); this.watch = null; }
+    if (!el) return;
+    let moved = false;
+    const centre = () => { if (!moved) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2; };
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((e) => el.addEventListener(e, () => { moved = true; }, { passive: true }));
+    // Mouse: drag the row sideways. A drag never opens the card under it.
+    let from = null, dragged = false;
+    el.addEventListener('dragstart', (e) => e.preventDefault());
+    el.addEventListener('pointerdown', (e) => { dragged = false; from = e.pointerType === 'mouse' && e.button === 0 ? { x: e.clientX, left: el.scrollLeft } : null; });
+    el.addEventListener('pointermove', (e) => {
+      if (!from) return;
+      if (!(e.buttons & 1)) { from = null; return; }
+      const d = e.clientX - from.x;
+      if (!dragged && Math.abs(d) > 5) { dragged = true; el.setPointerCapture(e.pointerId); }
+      if (dragged) el.scrollLeft = from.left - d;
+    });
+    el.addEventListener('pointerup', () => { from = null; });
+    el.addEventListener('click', (e) => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
+    this.watch = new ResizeObserver(centre);
+    this.watch.observe(el);
+    if (el.firstElementChild) this.watch.observe(el.firstElementChild);
+    centre();
+  };
+  ring(x, y, w, h, c) { return `M${x} ${y + c}L${x + c} ${y}H${x + w - c}L${x + w} ${y + c}V${y + h}H${x}Z`; }
+  oct(x, y, w, h, c) { return `M${x} ${y + c}L${x + c} ${y}H${x + w - c}L${x + w} ${y + c}V${y + h - c}L${x + w - c} ${y + h}H${x + c}L${x} ${y + h - c}Z`; }
+  renderVals() {
+    const blue = this.props.salong ?? '#1d3bb8';
+    let logo = '', echo = '';
+    for (let i = 0; i < 7; i++) logo += this.ring(i * 25, i * 25, 432 - i * 50, 434 - i * 50, 88 - i * 10);
+    for (let i = 0; i < 16; i++) { const w = 296 + i * 92; echo += this.ring(-w / 2, 0 - i * 46, w, i < 2 ? 545 + i * 92 : 3000, 62 + i * 18); }
+    const arch = 'M2 8L8 2H16L22 8V22H2ZM8 11V17H16V11L14 9H10Z';
+    const flame = 'M12 1C13 7 20 9 20 15.500A8 8 0 0 1 4 15.500C4 11 8 10 12 1Z';
+    const rel = { suit: arch, ink: '#111' }, sal = { suit: flame, ink: blue };
+    const all = [
+      { ...rel, no: 'II', date: '2025-01-09', href: 'volvm-2-interpretations.html', img: 'images/volvm-2-interpretations-cover.jpg', alt: 'Cover of VOLVM 2. interpretations', pos: '18% 30%', title: 'VOLVM 2. interpretations', sub: 'Adele Marcia Kosman, 2025' },
+      { ...sal, no: 'Salon', date: '2025-04-26', href: 'salon-april-2025.html', img: 'images/salon-april-2025-reading.jpg', alt: 'A man reads from a book, a sword raised to the ceiling', pos: '30% 50%', title: 'An evening of music and poetry', sub: '26 April 2025' },
+      { ...rel, no: 'I', date: '2023-12-01', href: 'volvm-2-pieces.html', img: 'images/volvm-2-pieces-cover.jpg', alt: 'Cover of VOLVM 2. pieces', pos: '100% 50%', title: 'VOLVM 2. pieces', sub: 'Adele Marcia Kosman, 2023' },
+      { ...rel, no: 'IV', date: '2026-03-27', href: 'love-actually.html', img: 'images/love-actually-cover.jpg', alt: 'Cover of Love Actually', pos: '50% 40%', title: 'Love Actually', sub: 'Kid08, 2026' },
+      { ...rel, no: 'III', date: '2025-01-23', href: 'christopher-orstedt.html', img: 'images/orstedt-cover.jpg', alt: 'Cover of Christopher Ørstedt’s EP', pos: '20% 40%', title: 'Do You Feel Like Your Purpose in Life Is Uncertain?', sub: 'Christopher Ørstedt, 2025' },
+      { ...sal, no: 'Salon', date: '2025-09-13', href: 'salon-september-2025.html', img: 'images/salon-september-2025-table.jpg', alt: 'A man stands on the dining table beneath the chandelier', pos: '50% 28%', title: 'An evening of happenings and music', sub: '13 September 2025' }
+    ];
+    // Newest release in the middle, older ones alternating right and left, salons outermost.
+    const newest = (suit) => all.filter((c) => c.suit === suit).sort((a, b) => b.date.localeCompare(a.date));
+    const cards = [];
+    [...newest(arch), ...newest(flame)].forEach((c, rank) => {
+      const step = Math.ceil(rank / 2);
+      const card = { ...c, rank, cls: 'card ' + ['mid', 's1', 's2', 's3'][Math.min(step, 3)] };
+      if (rank % 2) cards.push(card); else cards.unshift(card);
+    });
+    let backs = '';
+    for (let i = 0; i < 9; i++) backs += this.oct(-96 + i * 10, -180 + i * 10, 192 - i * 20, 360 - i * 20, 34 - i * 3);
+    return { row: this.row, logo, echo, backs, even: cards.length % 2 === 0, cards };
+  }
+}
+</script>
+</body>
+</html>
