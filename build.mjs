@@ -41,7 +41,9 @@ for (const file of readdirSync('src').filter((f) => f.endsWith('.html'))) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <meta name="description" content="${text.replace(/&(?!\w+;)/g, '&amp;').replace(/"/g, '&quot;')}">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png?v=2" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 ${helmet}
 </head>
 <body>
